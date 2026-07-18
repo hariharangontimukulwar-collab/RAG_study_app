@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace — DocMind AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/chatbot.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <h2><i class="fas fa-brain"></i> DocMind AI</h2>
+            <div class="nav-links">
+                <span id="user-greeting" class="user-greeting"></span>
+                <button id="theme-toggle" class="pale-button" type="button"><i class="fas fa-moon"></i> Dark Mode</button>
+                <a href="/profile" class="pale-button"><i class="fas fa-user"></i> Profile</a>
+                <a href="/home" class="pale-button"><i class="fas fa-home"></i> Home</a>
+                <button id="logout-button" class="pale-button logout-button" type="button"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="sidebar">
+            <h3><i class="fas fa-layer-group"></i> Workspace</h3>
+
+            <div class="sidebar-tabs">
+                <button type="button" class="sidebar-tab active" data-panel="panel-upload">Upload</button>
+                <button type="button" class="sidebar-tab" data-panel="panel-library">Library</button>
+                <button type="button" class="sidebar-tab" data-panel="panel-sessions">Chats</button>
+                <button type="button" class="sidebar-tab" data-panel="panel-settings">Settings</button>
+            </div>
+
+            <div id="panel-upload" class="panel-section active">
+                <div class="model-section">
+                    <label for="model-select">AI Model</label>
+                    <select id="model-select">
+                        <option value="loading">Loading models...</option>
+                    </select>
+                </div>
+
+                <div class="model-section">
+                    <label for="tool-select">Task / Tool</label>
+                    <select id="tool-select">
+                        <option value="ai_chat">AI Chat (General)</option>
+                        <option value="concept_explainer">Explain Concept</option>
+                        <option value="summarizer">Summarize</option>
+                        <option value="mcq_generator">Generate MCQs</option>
+                        <option value="notes_maker">Make Notes</option>
+                        <option value="exam_prep_agent">Exam Prep</option>
+                        <option value="exam_paper_generator">Exam Paper Preparation</option>
+                        <option value="flashcard_generator">Flashcards</option>
+                        <option value="document_comparison">Compare Documents</option>
+                    </select>
+                </div>
+
+                <div class="upload-section">
+                    <label>Study Materials</label>
+                    <div class="format-badges">
+                        <span class="format-badge">PDF</span>
+                        <span class="format-badge">DOCX</span>
+                        <span class="format-badge">PPTX</span>
+                        <span class="format-badge">XLSX</span>
+                        <span class="format-badge">TXT/MD</span>
+                        <span class="format-badge">HTML/CSV</span>
+                        <span class="format-badge">IMG</span>
+                        <span class="format-badge">EPUB</span>
+                    </div>
+                    <div class="upload-area" id="upload-area">
+                        <div class="upload-text">
+                            <strong>Drop study files here</strong>
+                            or click to browse
+                        </div>
+                        <button class="upload-button" type="button">
+                            <i class="fas fa-cloud-upload-alt"></i> Choose Files
+                        </button>
+                        <input type="file" id="file-input" multiple accept=".pdf,.docx,.pptx,.xlsx,.txt,.md,.html,.htm,.csv,.png,.jpg,.jpeg,.webp,.epub">
+                    </div>
+                    <div class="file-list" id="file-list"></div>
+                </div>
+
+                <h4>Ingestion jobs</h4>
+                <div class="progress-list" id="job-list"></div>
+            </div>
+
+            <div id="panel-library" class="panel-section">
+                <h4>Documents</h4>
+                <div class="library-list" id="library-list"></div>
+
+                <h4>Collections</h4>
+                <select id="collection-select" class="inline-input">
+                    <option value="">No collection</option>
+                </select>
+                <div class="row-actions">
+                    <button type="button" class="mini-btn primary" id="create-collection-btn">New collection</button>
+                    <button type="button" class="mini-btn" id="assign-collection-btn">Assign selected</button>
+                </div>
+                <div class="collection-list" id="collection-list"></div>
+
+                <div class="row-actions" style="margin-top:12px;">
+                    <button type="button" class="mini-btn" id="flashcards-btn">Flashcards</button>
+                    <button type="button" class="mini-btn" id="compare-btn">Compare docs</button>
+                </div>
+            </div>
+
+            <div id="panel-sessions" class="panel-section">
+                <div class="row-actions">
+                    <button type="button" class="mini-btn primary" id="new-session-btn">New chat</button>
+                </div>
+                <div class="session-list" id="session-list"></div>
+                <h4>Export session</h4>
+                <div class="row-actions">
+                    <button type="button" class="mini-btn" id="export-session-md">MD</button>
+                    <button type="button" class="mini-btn" id="export-session-json">JSON</button>
+                    <button type="button" class="mini-btn" id="export-session-pdf">PDF</button>
+                    <button type="button" class="mini-btn" id="export-session-docx">DOCX</button>
+                </div>
+            </div>
+
+            <div id="panel-settings" class="panel-section">
+                <h4>Retrieval</h4>
+                <div class="settings-grid">
+                    <label for="setting-topk">Top K</label>
+                    <input id="setting-topk" type="number" min="1" max="30" value="8">
+                    <label for="setting-threshold">Relevance threshold</label>
+                    <input id="setting-threshold" type="number" min="0" max="1" step="0.01" value="0.12">
+                    <label><input id="setting-hybrid" type="checkbox" checked> Hybrid search</label>
+                    <label><input id="setting-rerank" type="checkbox" checked> Local rerank</label>
+                </div>
+            </div>
+
+            <div id="status-messages"></div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-header-text">
+                    <h2>Chat</h2>
+                    <p>Upload documents, select sources, and stream grounded answers</p>
+                </div>
+                <div class="chat-toolbar">
+                    <button type="button" class="tool-btn" id="flashcards-btn-header">
+                        <i class="fas fa-clone"></i> Flashcards
+                    </button>
+                    <button type="button" class="tool-btn" id="compare-btn-header">
+                        <i class="fas fa-code-compare"></i> Compare
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message">
+                    <div class="welcome-icon"><i class="fas fa-brain"></i></div>
+                    <h3>Welcome to DocMind AI</h3>
+                    <p>Upload your study materials and ask grounded questions with citations.</p>
+                    <div class="welcome-chips">
+                        <span class="welcome-chip">Summarize chapter 3 of my notes</span>
+                        <span class="welcome-chip">Generate 10 MCQs from this PDF</span>
+                        <span class="welcome-chip">Explain this concept with examples</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="citations-drawer" class="citations-drawer" aria-live="polite"></div>
+
+            <div class="chat-input-area">
+                <div class="input-container">
+                    <textarea
+                        class="chat-input"
+                        id="chat-input"
+                        placeholder="Ask me anything about your study materials..."
+                        rows="1"
+                    ></textarea>
+                    <button class="send-button" id="send-button" type="button" title="Send message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                    <button class="stop-button" id="stop-button" type="button" title="Stop generation">
+                        <i class="fas fa-stop"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="flashcard-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h3>Flashcards</h3>
+            <div id="flashcard-results" class="flashcard-grid"></div>
+            <div class="row-actions">
+                <button type="button" class="mini-btn" data-close-modal="flashcard-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="compare-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h3>Document compare</h3>
+            <div id="compare-results" class="compare-result"></div>
+            <div class="row-actions">
+                <button type="button" class="mini-btn" data-close-modal="compare-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="/js/chatbot/main.js"></script>
+</body>
+</html>

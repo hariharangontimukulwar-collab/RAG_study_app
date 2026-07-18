@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home — DocMind AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+<body class="home-page">
+    <header>
+        <nav>
+            <h2><i class="fas fa-brain"></i> DocMind AI</h2>
+            <div class="nav-links">
+                <button id="theme-toggle" class="pale-button">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
+                <button id="logout-button" class="pale-button logout-button">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="home-main">
+        <section class="hero">
+            <span class="hero-greeting" id="welcome-message">
+                Welcome back, <span id="user-name" class="loading-username"></span>
+            </span>
+            <h1>Understand your documents faster</h1>
+            <p class="hero-subtext">
+                Upload your study materials and get cited, grounded answers with built-in study tools.
+            </p>
+            <div class="hero-actions">
+                <a href="/chatbot" class="cta-primary">
+                    <i class="fas fa-arrow-right"></i> Open Workspace
+                </a>
+                <a href="/profile" class="cta-secondary">
+                    <i class="fas fa-user-circle"></i> View Profile
+                </a>
+            </div>
+        </section>
+
+        <section class="features-row">
+            <div class="feature-card">
+                <span class="feature-icon"><i class="fas fa-file-import"></i></span>
+                <div class="feature-title">Multi-format uploads</div>
+                <div class="feature-description">
+                    Ingest PDF, DOCX, PPTX, XLSX and more with async processing and OCR.
+                </div>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon"><i class="fas fa-quote-right"></i></span>
+                <div class="feature-title">Cited answers</div>
+                <div class="feature-description">
+                    Every answer is grounded in your documents with source citations.
+                </div>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon"><i class="fas fa-graduation-cap"></i></span>
+                <div class="feature-title">Study tools</div>
+                <div class="feature-description">
+                    Generate flashcards, exam papers, summaries, and structured notes.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="home-footer">
+        DocMind AI — local RAG study workspace
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userNameElement = document.getElementById('user-name');
+            userNameElement.classList.remove('loading-username');
+
+            async function loadUserProfile() {
+                try {
+                    const userEmail = localStorage.getItem('userEmail');
+
+                    if (!userEmail) {
+                        throw new Error('No user email found');
+                    }
+
+                    userNameElement.textContent = '';
+                    userNameElement.classList.add('loading-username');
+
+                    const response = await fetch(`/api/profile?email=${encodeURIComponent(userEmail)}`);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    userNameElement.classList.remove('loading-username');
+
+                    if (result.message || !result.firstName) {
+                        throw new Error(result.message || 'User data not found');
+                    }
+
+                    userNameElement.textContent = result.firstName;
+                    userNameElement.classList.add('username');
+                } catch (error) {
+                    console.error('Error loading user profile:', error);
+                    userNameElement.classList.remove('loading-username');
+                    userNameElement.textContent = 'User';
+                    userNameElement.classList.add('error-username');
+
+                    setTimeout(() => {
+                        userNameElement.textContent = 'User';
+                        userNameElement.classList.remove('error-username');
+                        userNameElement.classList.add('username');
+                    }, 3000);
+                }
+            }
+
+            loadUserProfile();
+
+            const toggleThemeButton = document.getElementById('theme-toggle');
+            const applyTheme = () => {
+                const theme = localStorage.getItem('theme') || 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                if (toggleThemeButton) {
+                    toggleThemeButton.innerHTML = theme === 'light'
+                        ? '<i class="fas fa-moon"></i> Dark Mode'
+                        : '<i class="fas fa-sun"></i> Light Mode';
+                }
+            };
+
+            applyTheme();
+
+            if (toggleThemeButton) {
+                toggleThemeButton.addEventListener('click', () => {
+                    const currentTheme = document.documentElement.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    toggleThemeButton.innerHTML = newTheme === 'light'
+                        ? '<i class="fas fa-moon"></i> Dark Mode'
+                        : '<i class="fas fa-sun"></i> Light Mode';
+                });
+            }
+
+            const logoutButton = document.getElementById('logout-button');
+            if (logoutButton) {
+                logoutButton.addEventListener('click', async () => {
+                    try {
+                        logoutButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging out...';
+                        logoutButton.disabled = true;
+
+                        await fetch('/logout', { method: 'POST' });
+                        localStorage.removeItem('userEmail');
+                        window.location.href = '/login';
+                    } catch (error) {
+                        console.error('Error during logout:', error);
+                        localStorage.removeItem('userEmail');
+                        window.location.href = '/login';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

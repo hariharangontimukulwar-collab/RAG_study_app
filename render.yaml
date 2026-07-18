@@ -1,0 +1,94 @@
+# DocMind AI — one-click deploy blueprint for Render.
+# Provisions a shared Postgres database plus the Flask backend and Express
+# frontend, both built from their Dockerfiles.
+
+databases:
+  - name: docmind-db
+    databaseName: docmind
+    user: docmind
+    plan: free
+
+services:
+  # ---- Flask backend (RAG API) ----
+  - type: web
+    name: docmind-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ISSUER
+        value: docmind-frontend
+      - key: JWT_AUDIENCE
+        value: docmind-backend
+      - key: DATABASE_URL
+        fromDatabase:
+          name: docmind-db
+          property: connectionString
+      - key: PGSSL
+        value: "true"
+      - key: CELERY_TASK_ALWAYS_EAGER
+        value: "true"
+      - key: EMBEDDINGS_BACKEND
+        value: hash
+      - key: LLM_PROVIDER
+        value: groq
+      # Free tier: 1 worker avoids OOM during cold start.
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: WEB_THREADS
+        value: "4"
+      # Optional: set to https://your-frontend.onrender.com after first deploy.
+      - key: CORS_ORIGINS
+        sync: false
+      # Paste your Groq API key (gsk_...) in the Render dashboard after creating.
+      - key: GROQ_API_KEY
+        sync: false
+
+  # ---- Express frontend (UI + auth + API proxy) ----
+  - type: web
+    name: docmind-frontend
+    runtime: docker
+    plan: free
+    region: oregon
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      # Must match the backend's JWT_SECRET — copied automatically.
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: docmind-backend
+          envVarKey: JWT_SECRET
+      - key: JWT_ISSUER
+        value: docmind-frontend
+      - key: JWT_AUDIENCE
+        value: docmind-backend
+      - key: DATABASE_URL
+        fromDatabase:
+          name: docmind-db
+          property: connectionString
+      - key: PGSSL
+        value: "true"
+      # CRITICAL: must be the backend public URL (https://docmind-backend.onrender.com).
+      # Blueprint injects the hostname; the app adds https:// automatically.
+      - key: RAG_API_URL
+        fromService:
+          type: web
+          name: docmind-backend
+          property: host
+      - key: RAG_API_PREFIX
+        value: /api
+      - key: SESSION_COOKIE_SECURE
+        value: "true"

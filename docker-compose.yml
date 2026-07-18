@@ -1,0 +1,172 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-docmind}
+      POSTGRES_USER: ${POSTGRES_USER:-docmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docmind}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-docmind} -d ${POSTGRES_DB:-docmind}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-docmind}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-docmindsecret}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_started
+    entrypoint: >
+      /bin/sh -c "
+      sleep 3;
+      mc alias set local http://minio:9000 $${MINIO_ROOT_USER:-docmind} $${MINIO_ROOT_PASSWORD:-docmindsecret};
+      mc mb -p local/$${MINIO_BUCKET:-docmind} || true;
+      exit 0;
+      "
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-docmind}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-docmindsecret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-docmind}
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      SECRET_KEY: ${SESSION_SECRET:-dev-session-secret}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret}
+      JWT_ISSUER: ${JWT_ISSUER:-docmind-frontend}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-docmind-backend}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-docmind}:${POSTGRES_PASSWORD:-docmind}@postgres:5432/${POSTGRES_DB:-docmind}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      CELERY_TASK_ALWAYS_EAGER: ${CELERY_TASK_ALWAYS_EAGER:-false}
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-docmind}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-docmindsecret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-docmind}
+      MINIO_SECURE: "false"
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      EMBEDDINGS_BACKEND: ${EMBEDDINGS_BACKEND:-hash}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+      USER_STORAGE_QUOTA_BYTES: ${USER_STORAGE_QUOTA_BYTES:-1073741824}
+      OCR_LANGS: ${OCR_LANGS:-eng}
+      FLASK_DEBUG: "false"
+    ports:
+      - "${BACKEND_PORT:-5000}:5000"
+    volumes:
+      - backend_data:/app/data
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+
+  worker:
+    build:
+      context: ./backend
+    command: celery -A celery_worker.celery_app worker --loglevel=INFO
+    environment:
+      SECRET_KEY: ${SESSION_SECRET:-dev-session-secret}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret}
+      JWT_ISSUER: ${JWT_ISSUER:-docmind-frontend}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-docmind-backend}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-docmind}:${POSTGRES_PASSWORD:-docmind}@postgres:5432/${POSTGRES_DB:-docmind}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-docmind}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-docmindsecret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-docmind}
+      MINIO_SECURE: "false"
+      EMBEDDINGS_BACKEND: ${EMBEDDINGS_BACKEND:-hash}
+      OCR_LANGS: ${OCR_LANGS:-eng}
+    volumes:
+      - backend_data:/app/data
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret}
+      JWT_ISSUER: ${JWT_ISSUER:-docmind-frontend}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-docmind-backend}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-docmind}:${POSTGRES_PASSWORD:-docmind}@postgres:5432/${POSTGRES_DB:-docmind}
+      RAG_API_URL: http://backend:5000
+      RAG_API_PREFIX: /api
+      SESSION_COOKIE_SECURE: "false"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-DocMind <noreply@localhost>}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  backend_data:
+  hf_cache:

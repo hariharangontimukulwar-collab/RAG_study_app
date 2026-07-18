@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+
+# Environment & secrets
+.env
+backend/.env
+*.pem
+
+# Runtime / generated data
+frontend/users.json
+backend/uploads/
+backend/vector_store/
+backend/docmind.db
+backend/data/
+*.log
+.pytest_cache/
+frontend/.env
+coverage/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Build / cache
+dist/
+build/
+.cache/
+*.egg-info/

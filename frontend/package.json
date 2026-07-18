@@ -1,0 +1,32 @@
+{
+  "name": "docmind-rag-frontend",
+  "version": "2.0.0",
+  "description": "Secure Express frontend for DocMind RAG study assistant",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check src/config.js && node --check src/db.js && node --check src/mail.js && node --check src/session.js && node --check src/auth.js && node --check src/middleware.js && node --check src/migrateUsers.js && node --check src/routes/auth.js && node --check src/routes/profile.js && node --check src/routes/proxy.js && node --check public/js/script.js && node --experimental-default-type=module --check public/js/chatbot/main.js && node --experimental-default-type=module --check public/js/chatbot/chat.js && node --experimental-default-type=module --check public/js/chatbot/upload.js"
+  },
+  "author": "DocMind",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "connect-pg-simple": "^10.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "http-proxy-middleware": "^3.0.3",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.0",
+    "nodemailer": "^7.0.3",
+    "pg": "^8.13.3",
+    "uuid": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

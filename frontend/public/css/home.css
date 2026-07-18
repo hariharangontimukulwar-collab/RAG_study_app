@@ -1,0 +1,184 @@
+/* ==========================================================================
+   DocMind AI — home landing page
+   ========================================================================== */
+
+body.home-page {
+    display: block;
+    min-height: 100vh;
+    padding: 0;
+}
+
+.home-main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: calc(var(--header-height) + 64px) 24px 48px;
+}
+
+/* Hero */
+.hero {
+    text-align: center;
+    padding: 32px 0 48px;
+    animation: fadeRise 0.2s ease-out;
+}
+
+.hero-greeting {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+.hero h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+}
+
+.hero-subtext {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto 32px;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 28px;
+    background: var(--accent);
+    color: #FFFFFF;
+    border-radius: var(--radius-control);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.cta-primary:hover {
+    background: var(--accent-hover);
+    color: #FFFFFF;
+}
+
+.cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 28px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cta-secondary:hover {
+    background: var(--bg);
+    border-color: var(--input-border);
+}
+
+/* Username states (used by inline page script) */
+.username {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.loading-username {
+    display: inline-block;
+    width: 80px;
+    height: 14px;
+    vertical-align: middle;
+    background: var(--border);
+    border-radius: 4px;
+    animation: pulse 1.5s infinite;
+}
+
+.error-username {
+    color: var(--text-secondary);
+}
+
+/* Feature row */
+.features-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+    transition: box-shadow 0.15s ease;
+}
+
+.feature-card:hover {
+    box-shadow: var(--shadow-hover);
+}
+
+.feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+.feature-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.feature-description {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Footer strip */
+.home-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 64px;
+    padding: 20px 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+    .home-main {
+        padding: calc(var(--header-height) + 32px) 16px 32px;
+    }
+
+    .hero h1 {
+        font-size: 1.875rem;
+    }
+
+    .features-row {
+        grid-template-columns: 1fr;
+    }
+}

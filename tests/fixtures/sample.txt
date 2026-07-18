@@ -1,0 +1,4 @@
+DocMind sample fixture.
+
+Photosynthesis converts light energy into chemical energy.
+Mitochondria are the powerhouse of the cell.

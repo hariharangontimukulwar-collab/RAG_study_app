@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — DocMind AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="centered">
+    <header>
+        <nav>
+            <h2><i class="fas fa-brain"></i> DocMind AI</h2>
+            <div class="nav-links">
+                <button id="theme-toggle" class="pale-button">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container login-container">
+        <h2 class="auth-title">Welcome back</h2>
+        <p class="auth-subtitle">Sign in to your DocMind AI account</p>
+
+        <form id="login-form" action="/login" method="POST">
+            <div class="input-group">
+                <i class="fas fa-envelope input-icon"></i>
+                <input type="email" name="email" placeholder="Enter your email" required aria-label="Email address" />
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" name="password" placeholder="Enter your password" required aria-label="Password" />
+            </div>
+
+            <button type="submit" aria-label="Login">
+                Sign In
+            </button>
+        </form>
+
+        <div class="links">
+            <a href="/forgot-password">
+                <i class="fas fa-key"></i> Forgot Password?
+            </a>
+            <a href="/signup">
+                <i class="fas fa-user-plus"></i> New user? Sign up
+            </a>
+        </div>
+
+        <div class="error-message" id="error-message"></div>
+    </div>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>

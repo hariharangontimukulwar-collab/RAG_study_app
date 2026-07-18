@@ -1,0 +1,1317 @@
+/* ==========================================================================
+   DocMind AI — chatbot workspace
+   ==========================================================================
+   Loaded after style.css; inherits the shared design tokens.
+   Contents:
+   1. Page layout
+   2. Sidebar
+   3. Sidebar tabs & panels
+   4. Upload area & file list
+   5. Lists (jobs, library, sessions, collections)
+   6. Small controls (mini buttons, settings, status)
+   7. Chat container & header
+   8. Messages
+   9. Message content (markdown, tables, code)
+   10. Exam paper cards
+   11. Citations strip
+   12. Chat input area
+   13. Modals, flashcards, compare
+   14. Responsive
+   ========================================================================== */
+
+/* 1. Page layout
+   -------------------------------------------------------------------------- */
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background: var(--bg);
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    margin-top: var(--header-height);
+    padding: 16px;
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+    height: calc(100vh - var(--header-height));
+    min-height: calc(100vh - var(--header-height));
+}
+
+nav {
+    max-width: 1400px;
+}
+
+.user-greeting {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    margin-right: 8px;
+}
+
+/* 2. Sidebar
+   -------------------------------------------------------------------------- */
+.sidebar {
+    width: 320px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 20px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.sidebar h3 {
+    margin: 0 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sidebar h3 i {
+    color: var(--accent);
+}
+
+/* 3. Sidebar tabs & panels
+   -------------------------------------------------------------------------- */
+.sidebar-tabs {
+    display: flex;
+    width: 100%;
+    margin-bottom: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    padding: 3px;
+    gap: 2px;
+}
+
+.sidebar-tab {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 6px;
+    padding: 7px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-tab:hover {
+    color: var(--text);
+}
+
+.sidebar-tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-card);
+}
+
+.panel-section {
+    width: 100%;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.panel-section.active {
+    display: flex;
+}
+
+/* Uppercase muted section labels */
+.panel-section h4,
+.model-section label,
+.upload-section label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    text-align: left;
+    display: block;
+}
+
+.model-section,
+.upload-section {
+    width: 100%;
+    margin-bottom: 4px;
+}
+
+.model-section label,
+.upload-section label {
+    margin-bottom: 8px;
+}
+
+.model-section select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.model-section select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* 4. Upload area & file list
+   -------------------------------------------------------------------------- */
+.format-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.format-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+
+.upload-area {
+    border: 1px dashed var(--input-border);
+    border-radius: var(--radius-control);
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg);
+    transition: border-color 0.15s ease, background 0.15s ease;
+    margin-bottom: 8px;
+}
+
+.upload-area:hover {
+    border-color: var(--accent);
+}
+
+.upload-area.dragover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.upload-text {
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.upload-text strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 2px;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.upload-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #FFFFFF;
+    border: none;
+    padding: 9px 18px;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s ease;
+}
+
+.upload-button:hover {
+    background: var(--accent-hover);
+}
+
+#file-input {
+    display: none;
+}
+
+.file-list {
+    margin-top: 4px;
+    width: 100%;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.file-icon {
+    color: var(--accent);
+    margin-right: 10px;
+    font-size: 15px;
+}
+
+/* 5. Lists (jobs, library, sessions, collections)
+   -------------------------------------------------------------------------- */
+.progress-list,
+.library-list,
+.session-list,
+.collection-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.job-item,
+.doc-item,
+.session-item,
+.collection-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.session-item.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.doc-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.doc-item .doc-meta,
+.doc-meta {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.progress-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+    margin-top: 6px;
+}
+
+.progress-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.25s ease;
+}
+
+/* 6. Small controls (mini buttons, settings, status)
+   -------------------------------------------------------------------------- */
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.mini-btn {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mini-btn:hover {
+    border-color: var(--input-border);
+    background: var(--bg);
+}
+
+.mini-btn.danger {
+    color: var(--danger);
+}
+
+.mini-btn.danger:hover {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+}
+
+.mini-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+
+.mini-btn.primary:hover {
+    background: var(--accent-hover);
+}
+
+.settings-grid {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+}
+
+.settings-grid label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings-grid input[type="number"],
+.settings-grid select,
+.inline-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--input-border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.settings-grid input:focus,
+.settings-grid select:focus,
+.inline-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.settings-grid input[type="checkbox"] {
+    width: auto;
+    height: auto;
+    accent-color: var(--accent);
+}
+
+#status-messages {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.status-message {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: var(--radius-control);
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+}
+
+.status-success {
+    background: var(--success-soft);
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.status-error {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.status-info {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* 7. Chat container & header
+   -------------------------------------------------------------------------- */
+.chat-container {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    height: 100%;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.chat-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.chat-header p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.chat-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius-control);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tool-btn:hover {
+    background: var(--bg);
+    border-color: var(--input-border);
+}
+
+/* 8. Messages
+   -------------------------------------------------------------------------- */
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--bg);
+}
+
+.message {
+    max-width: 720px;
+    padding: 12px 16px;
+    border-radius: var(--radius-card);
+    font-size: 14px;
+    line-height: 1.55;
+    animation: fadeRise 0.2s ease-out;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.user-message {
+    background: var(--accent-soft);
+    color: var(--text);
+    align-self: flex-end;
+    border: 1px solid transparent;
+    border-bottom-right-radius: 4px;
+    margin-left: auto;
+}
+
+.bot-message {
+    background: var(--surface);
+    color: var(--text);
+    align-self: flex-start;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+}
+
+.message-info {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+}
+
+.latency-chip {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-left: 6px;
+}
+
+/* Thinking indicator */
+.thinking {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.thinking-dots {
+    display: flex;
+    gap: 5px;
+}
+
+.thinking-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: thinking 1.4s infinite ease-in-out;
+}
+
+.thinking-dot:nth-child(1) { animation-delay: -0.32s; }
+.thinking-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes thinking {
+    0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+/* Welcome / empty state */
+.welcome-message {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 48px 24px;
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    margin: auto 0;
+    align-self: center;
+    max-width: 520px;
+    width: 100%;
+    animation: fadeRise 0.2s ease-out;
+}
+
+.welcome-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 22px;
+    margin-bottom: 16px;
+}
+
+.welcome-message h3 {
+    color: var(--text);
+    margin-bottom: 8px;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.welcome-message p {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.welcome-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.welcome-chip {
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+}
+
+/* Legacy welcome list (rendered by chat.js on new sessions) */
+.welcome-message ul {
+    list-style: none;
+    padding: 0;
+    margin: 16px auto 0;
+    max-width: 400px;
+    text-align: left;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.welcome-message li {
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.welcome-message li::before {
+    content: '\2022';
+    color: var(--accent);
+}
+
+/* Message action buttons */
+.message-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.feedback-btn,
+.export-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    line-height: 1.4;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.feedback-btn:hover,
+.export-btn:hover {
+    color: var(--text);
+    border-color: var(--input-border);
+    background: var(--bg);
+}
+
+.bot-message .message-content:empty::before {
+    content: 'Waiting for answer…';
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* 9. Message content (markdown, tables, code)
+   -------------------------------------------------------------------------- */
+.message-content {
+    width: 100%;
+    max-width: 100%;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    overflow-x: auto;
+}
+
+.message-content h1,
+.message-content h2,
+.message-content h3,
+.message-content h4,
+.message-content h5,
+.message-content h6 {
+    margin-top: 16px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: inherit;
+}
+
+.message-content h1:first-child,
+.message-content h2:first-child,
+.message-content h3:first-child {
+    margin-top: 0;
+}
+
+.message-content ul,
+.message-content ol {
+    margin-left: 22px;
+}
+
+.message-content p,
+.message-content li {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+}
+
+.message-content pre,
+.message-content code {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 13px;
+}
+
+.message-content pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    padding: 12px;
+    margin: 8px 0;
+}
+
+.message-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0;
+    border-radius: var(--radius-control);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    max-width: 100%;
+    display: block;
+    overflow-x: auto;
+}
+
+.message-content th,
+.message-content td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    color: var(--text);
+    white-space: normal;
+    min-width: 100px;
+    word-wrap: break-word;
+}
+
+.message-content th {
+    background: var(--bg);
+    font-weight: 600;
+}
+
+.message-content tr:nth-child(even) td {
+    background: var(--bg);
+}
+
+/* 10. Exam paper cards
+   -------------------------------------------------------------------------- */
+.exam-paper-container {
+    margin: 16px 0;
+}
+
+.exam-paper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-card);
+}
+
+.exam-paper-header {
+    text-align: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+}
+
+.exam-paper-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 10px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.exam-paper-meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.exam-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.exam-meta-item i {
+    color: var(--accent);
+    font-size: 14px;
+}
+
+.exam-questions {
+    margin-top: 20px;
+}
+
+.exam-question {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--input-border);
+    border-radius: var(--radius-control);
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.exam-question.difficulty-easy { border-left-color: var(--success); }
+.exam-question.difficulty-medium { border-left-color: #D97706; }
+.exam-question.difficulty-hard { border-left-color: var(--danger); }
+.exam-question.difficulty-unspecified { border-left-color: var(--input-border); }
+
+.exam-question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.exam-question-number {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.exam-question-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.exam-difficulty-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+}
+
+.exam-difficulty-badge.easy { color: var(--success); border-color: var(--success); background: var(--success-soft); }
+.exam-difficulty-badge.medium { color: #D97706; border-color: #D97706; background: rgba(217, 119, 6, 0.08); }
+.exam-difficulty-badge.hard { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+
+.exam-marks-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.exam-question-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    margin-top: 8px;
+}
+
+.exam-separator {
+    margin: 32px 0;
+    text-align: center;
+    position: relative;
+}
+
+.exam-separator::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--border);
+}
+
+.exam-separator-text {
+    display: inline-block;
+    padding: 6px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    position: relative;
+    z-index: 1;
+}
+
+.exam-summary {
+    background: var(--accent-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: var(--radius-control);
+    margin-top: 24px;
+    text-align: center;
+}
+
+.exam-summary h4 {
+    margin: 0 0 8px 0;
+    font-size: 15px;
+    color: var(--accent);
+}
+
+.exam-summary p {
+    margin: 4px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.exam-summary i {
+    color: var(--accent);
+}
+
+/* 11. Citations strip
+   -------------------------------------------------------------------------- */
+.citations-drawer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 10px 16px;
+    display: none;
+}
+
+.citations-drawer.open {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.citations-drawer h4 {
+    width: 100%;
+    margin: 0 0 2px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+}
+
+/* Compact citation pill; expands on click to reveal the quote */
+.citation-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    max-width: 100%;
+    transition: border-color 0.15s ease;
+}
+
+.citation-card strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.citation-card.has-quote {
+    cursor: pointer;
+}
+
+.citation-card.has-quote:hover {
+    border-color: var(--accent);
+}
+
+.citation-card .quote {
+    display: none;
+    font-style: italic;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.citation-card.expanded {
+    border-radius: var(--radius-control);
+    width: 100%;
+}
+
+.citation-card.expanded .quote {
+    display: block;
+}
+
+/* 12. Chat input area
+   -------------------------------------------------------------------------- */
+.chat-input-area {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.input-container {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    background: var(--bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-card);
+    padding: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-container:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.chat-input {
+    flex: 1;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    resize: none;
+    min-height: 24px;
+    max-height: 120px;
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+.chat-input::placeholder {
+    color: var(--text-secondary);
+}
+
+.chat-input:focus {
+    outline: none;
+}
+
+.send-button {
+    background: var(--accent);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-control);
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: background 0.15s ease;
+}
+
+.send-button:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.send-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.stop-button {
+    background: var(--danger);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-control);
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: opacity 0.15s ease;
+}
+
+.stop-button:hover {
+    opacity: 0.9;
+}
+
+.stop-button.visible {
+    display: flex;
+}
+
+/* Spinner inside the send button */
+.send-button .loading-spinner {
+    border-color: rgba(255, 255, 255, 0.4);
+    border-top-color: #FFFFFF;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+/* 13. Modals, flashcards, compare
+   -------------------------------------------------------------------------- */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 24px;
+    width: min(520px, 100%);
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-hover);
+}
+
+.modal-card h3 {
+    margin: 0 0 12px;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.modal-card textarea {
+    width: 100%;
+    min-height: 100px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--input-border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 10px;
+    font-family: inherit;
+}
+
+.flashcard-grid {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.flashcard {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    padding: 12px;
+    background: var(--bg);
+    font-size: 14px;
+}
+
+.flashcard .back {
+    margin-top: 8px;
+    color: var(--text-secondary);
+}
+
+.compare-result {
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+/* 14. Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+    html, body {
+        overflow: auto;
+    }
+
+    .container {
+        flex-direction: column;
+        gap: 16px;
+        height: auto;
+        min-height: calc(100vh - var(--header-height));
+    }
+
+    .sidebar {
+        width: 100%;
+        order: 2;
+        height: auto;
+        max-height: none;
+    }
+
+    .chat-container {
+        order: 1;
+        min-height: 500px;
+        height: auto;
+    }
+
+    .message {
+        max-width: 92%;
+    }
+
+    .welcome-message ul {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* On very short viewports, re-enable page scrolling to avoid content cut-off */
+@media (max-height: 700px) {
+    html, body {
+        overflow: auto;
+    }
+
+    .container {
+        height: auto;
+        min-height: 100vh;
+    }
+}
+
+@media (max-width: 768px) {
+    .user-greeting {
+        display: none;
+    }
+
+    .chat-messages {
+        padding: 16px;
+    }
+
+    .chat-input-area {
+        padding: 12px 16px;
+    }
+
+    .message {
+        max-width: 100%;
+    }
+}

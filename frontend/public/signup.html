@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up — DocMind AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="centered">
+    <header>
+        <nav>
+            <h2><i class="fas fa-brain"></i> DocMind AI</h2>
+            <div class="nav-links">
+                <button id="theme-toggle" class="pale-button">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container signup-container">
+        <h2 class="auth-title">Create your account</h2>
+        <p class="auth-subtitle">Join DocMind AI to study smarter with your documents</p>
+
+        <form id="signup-form" action="/signup" method="POST">
+            <div class="form-row">
+                <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" name="firstName" placeholder="First Name" required />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" name="lastName" placeholder="Last Name" required />
+                </div>
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-phone input-icon"></i>
+                <input type="tel" name="mobile" placeholder="Mobile Number" required />
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-envelope input-icon"></i>
+                <input type="email" name="email" placeholder="Email Address" required />
+            </div>
+
+            <div class="form-row">
+                <div class="input-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" name="password" placeholder="Password" required />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" name="confirmPassword" placeholder="Confirm Password" required />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group">
+                    <i class="fas fa-calendar input-icon"></i>
+                    <input type="date" name="dateOfBirth" placeholder="Date of Birth" required />
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-birthday-cake input-icon"></i>
+                    <input type="number" name="age" placeholder="Age" required />
+                </div>
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-venus-mars input-icon"></i>
+                <select name="gender" required>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-briefcase input-icon"></i>
+                <select name="profession" id="profession" required>
+                    <option value="" disabled selected>Select Profession</option>
+                    <option value="student">Student</option>
+                    <option value="employee">Employee</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div id="profession-subfield" style="display: none;">
+                <input type="text" name="studyField" id="studyField" placeholder="Field of Study" style="display: none;" />
+                <input type="text" name="jobRole" id="jobRole" placeholder="Job Role" style="display: none;" />
+                <input type="text" name="otherProfession" id="otherProfession" placeholder="Other Profession" style="display: none;" />
+            </div>
+
+            <button type="submit" aria-label="Sign Up">
+                Create Account
+            </button>
+        </form>
+
+        <div class="links">
+            <a href="/login">
+                <i class="fas fa-sign-in-alt"></i> Already have an account? Login
+            </a>
+        </div>
+
+        <div class="error-message" id="error-message"></div>
+    </div>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+data/
+uploads/
+vector_store/
+docmind.db
+*.log
+.pytest_cache/
+tests/__pycache__/

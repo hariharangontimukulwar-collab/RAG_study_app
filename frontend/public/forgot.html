@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password — DocMind AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="centered">
+    <header>
+        <nav>
+            <h2><i class="fas fa-brain"></i> DocMind AI</h2>
+            <div class="nav-links">
+                <button id="theme-toggle" class="pale-button">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container forgot-container">
+        <h2 class="auth-title">Reset password</h2>
+        <p class="auth-subtitle">Follow these steps to secure your account</p>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active" id="step-1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Verify Email</div>
+            </div>
+            <div class="step" id="step-2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Enter Code</div>
+            </div>
+            <div class="step" id="step-3">
+                <div class="step-circle">3</div>
+                <div class="step-label">New Password</div>
+            </div>
+        </div>
+
+        <!-- Step 1: Email Verification -->
+        <div id="email-section" class="step-content">
+            <div class="input-group">
+                <i class="fas fa-envelope input-icon"></i>
+                <input type="email" id="email" placeholder="Enter your email address" required aria-label="Email address" />
+            </div>
+
+            <button id="submit-email" class="action-button" aria-label="Submit email">
+                Send Verification Code
+            </button>
+
+            <a href="/login" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Login
+            </a>
+        </div>
+
+        <!-- Step 2: Passcode Verification -->
+        <div id="passcode-section" class="step-content" style="display: none;">
+            <p class="auth-subtitle">We've sent a 6-digit verification code to your email</p>
+
+            <div class="timer" id="passcode-timer"></div>
+
+            <div class="input-group">
+                <i class="fas fa-shield-alt input-icon"></i>
+                <input type="password" id="passcode" placeholder="Enter 6-digit code" required aria-label="Verification code" maxlength="6" />
+            </div>
+
+            <button id="verify-passcode" class="action-button" aria-label="Verify passcode">
+                Verify Code
+            </button>
+        </div>
+
+        <!-- Step 3: Password Reset -->
+        <div id="reset-password-section" class="step-content" style="display: none;">
+            <h3 class="auth-title">Create new password</h3>
+
+            <div class="input-group">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="new-password" placeholder="Enter new password" required />
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="confirm-new-password" placeholder="Confirm new password" required />
+            </div>
+
+            <div class="form-note">
+                <i class="fas fa-info-circle"></i>
+                Password must be at least 6 characters with letters and numbers
+            </div>
+
+            <button id="reset-password-button" class="action-button">
+                Reset Password
+            </button>
+        </div>
+
+        <div class="error-message" id="error-message"></div>
+        <div class="success-message" id="success-message" style="display: none;"></div>
+    </div>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>
